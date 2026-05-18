@@ -1,0 +1,50 @@
+# Local AI dev files (must NEVER be committed)
+CLAUDE.md
+.claude/
+.cursor/
+
+# Go
+backend/bin/
+backend/tmp/
+*.exe
+*.test
+*.out
+coverage.out
+vendor/
+
+# Node / Next.js
+node_modules/
+frontend/.next/
+frontend/out/
+frontend/build/
+frontend/.turbo/
+frontend/.vercel/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# Env / secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+kubeconfig
+kubeconfig.*
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Uploaded DAG files (local dev)
+backend/data/
+backend/uploads/
+storage/
+
+# Logs
+*.log
+logs/
