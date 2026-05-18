@@ -40,6 +40,18 @@ services:
     volumes:
       - airflowops-uploads:/app/uploads
 
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: airflowops-frontend
+    depends_on:
+      - backend
+    environment:
+      API_BASE_URL: "http://backend:8080"
+    ports:
+      - "3000:3000"
+
 volumes:
   airflowops-pg-data:
   airflowops-uploads:
