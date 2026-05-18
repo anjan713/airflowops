@@ -45,12 +45,24 @@ func main() {
 	logRepo := repositories.NewLogRepo(pool)
 	settingsRepo := repositories.NewSettingsRepo(pool)
 
-	var helmSvc helm.Service = helm.NewFake()
-	var kubeSvc kube.Health = kube.NewFake()
-	var airflowSvc airflow.Adapter = airflow.NewFake()
-	_ = cfg.HelmFake
-	_ = cfg.KubeFake
-	_ = cfg.AirflowFake
+	var helmSvc helm.Service
+	if cfg.HelmFake {
+		helmSvc = helm.NewFake()
+	} else {
+		log.Fatalf("real Helm backend is not yet implemented; set HELM_FAKE=true")
+	}
+	var kubeSvc kube.Health
+	if cfg.KubeFake {
+		kubeSvc = kube.NewFake()
+	} else {
+		log.Fatalf("real Kubernetes backend is not yet implemented; set KUBE_FAKE=true")
+	}
+	var airflowSvc airflow.Adapter
+	if cfg.AirflowFake {
+		airflowSvc = airflow.NewFake()
+	} else {
+		log.Fatalf("real Airflow adapter is not yet implemented; set AIRFLOW_FAKE=true")
+	}
 
 	envSvc := services.NewEnvironmentService(envRepo, helmSvc, kubeSvc)
 	dagSvc := services.NewDAGService(dagRepo, envSvc, airflowSvc, cfg.UploadDir)
