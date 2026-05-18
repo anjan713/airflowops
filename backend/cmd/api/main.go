@@ -42,6 +42,8 @@ func main() {
 	envRepo := repositories.NewEnvironmentRepo(pool)
 	dagRepo := repositories.NewDAGRepo(pool)
 	runRepo := repositories.NewDAGRunRepo(pool)
+	logRepo := repositories.NewLogRepo(pool)
+	settingsRepo := repositories.NewSettingsRepo(pool)
 
 	var helmSvc helm.Service = helm.NewFake()
 	var kubeSvc kube.Health = kube.NewFake()
@@ -53,12 +55,17 @@ func main() {
 	envSvc := services.NewEnvironmentService(envRepo, helmSvc, kubeSvc)
 	dagSvc := services.NewDAGService(dagRepo, envSvc, airflowSvc, cfg.UploadDir)
 	runSvc := services.NewRunService(runRepo, dagRepo, envRepo, airflowSvc)
+	logSvc := services.NewLogService(logRepo)
+	dashSvc := services.NewDashboardService(envRepo, dagRepo, runRepo)
 
 	envH := handlers.NewEnvironmentHandler(envSvc)
 	dagH := handlers.NewDAGHandler(dagSvc)
 	runH := handlers.NewRunHandler(runSvc)
+	logH := handlers.NewLogHandler(logSvc)
+	settingsH := handlers.NewSettingsHandler(settingsRepo)
+	dashH := handlers.NewDashboardHandler(dashSvc)
 
-	router := httpapi.NewRouter(logger, envH, dagH, runH)
+	router := httpapi.NewRouter(logger, envH, dagH, runH, logH, settingsH, dashH)
 
 	srv := &http.Server{
 		Addr:              ":" + cfg.Port,
