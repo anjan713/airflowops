@@ -10,6 +10,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/anjan713/airflowops/backend/internal/airflow"
 	"github.com/anjan713/airflowops/backend/internal/config"
 	"github.com/anjan713/airflowops/backend/internal/db"
 	"github.com/anjan713/airflowops/backend/internal/handlers"
@@ -39,16 +40,22 @@ func main() {
 	}
 
 	envRepo := repositories.NewEnvironmentRepo(pool)
+	dagRepo := repositories.NewDAGRepo(pool)
 
 	var helmSvc helm.Service = helm.NewFake()
 	var kubeSvc kube.Health = kube.NewFake()
+	var airflowSvc airflow.Adapter = airflow.NewFake()
 	_ = cfg.HelmFake
 	_ = cfg.KubeFake
+	_ = cfg.AirflowFake
 
 	envSvc := services.NewEnvironmentService(envRepo, helmSvc, kubeSvc)
-	envH := handlers.NewEnvironmentHandler(envSvc)
+	dagSvc := services.NewDAGService(dagRepo, envSvc, airflowSvc, cfg.UploadDir)
 
-	router := httpapi.NewRouter(logger, envH)
+	envH := handlers.NewEnvironmentHandler(envSvc)
+	dagH := handlers.NewDAGHandler(dagSvc)
+
+	router := httpapi.NewRouter(logger, envH, dagH)
 
 	srv := &http.Server{
 		Addr:              ":" + cfg.Port,
