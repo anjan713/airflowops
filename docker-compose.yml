@@ -1,0 +1,45 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: airflowops-postgres
+    environment:
+      POSTGRES_USER: airflowops
+      POSTGRES_PASSWORD: airflowops
+      POSTGRES_DB: airflowops
+    ports:
+      - "5432:5432"
+    volumes:
+      - airflowops-pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U airflowops"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: airflowops-backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PORT: "8080"
+      LOG_LEVEL: "info"
+      DATABASE_URL: "postgres://airflowops:airflowops@postgres:5432/airflowops?sslmode=disable"
+      UPLOAD_DIR: "/app/uploads"
+      HELM_FAKE: "true"
+      KUBE_FAKE: "true"
+      AIRFLOW_FAKE: "true"
+      MCP_ENABLED: "true"
+    ports:
+      - "8080:8080"
+    volumes:
+      - airflowops-uploads:/app/uploads
+
+volumes:
+  airflowops-pg-data:
+  airflowops-uploads:
