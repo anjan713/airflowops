@@ -9,7 +9,9 @@ services:
       POSTGRES_PASSWORD: airflowops
       POSTGRES_DB: airflowops
     ports:
-      - "5432:5432"
+      # Host 5432 is often already taken by a local Postgres install.
+      # Map to 55432 on the host; the backend container still connects via 5432 inside the compose network.
+      - "55432:5432"
     volumes:
       - airflowops-pg-data:/var/lib/postgresql/data
     healthcheck:
